@@ -1,0 +1,66 @@
+name: Build missing lesson audio
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - index.html
+      - .github/workflows/lesson-audio.yml
+permissions:
+  contents: write
+concurrency:
+  group: augti-lesson-audio
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install speech synthesizer
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - name: Generate bilingual audio
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html','utf8');
+          const start = html.indexOf('const dialogs=');
+          const end = html.indexOf('const topics=',start);
+          if(start<0||end<0) throw Error('Lesson data not found');
+          const dialogs = new Function(html.slice(start,end)+';return dialogs;')();
+          fs.writeFileSync('/tmp/augti-phrases.json', JSON.stringify(dialogs));
+          NODE
+          python3 <<'PY'
+          import json, subprocess, base64, tempfile, pathlib
+          dialogs = json.load(open('/tmp/augti-phrases.json'))
+          target = pathlib.Path('extra-speech.js')
+          previous = {}
+          if target.exists():
+              try:
+                  previous=json.loads(target.read_text().split('Object.assign(window.speechBank ||= {}, ',1)[1].rsplit(');',1)[0])
+              except (ValueError, IndexError):
+                  pass
+          bank = {}
+          with tempfile.TemporaryDirectory() as d:
+              for group in dialogs:
+                  for pair in group:
+                      for text, voice in zip(pair, ['lt','en']):
+                          if text in bank: continue
+                          if text in previous:
+                              bank[text] = previous[text]
+                              continue
+                          wav = pathlib.Path(d)/'phrase.wav'
+                          mp3 = pathlib.Path(d)/'phrase.mp3'
+                          subprocess.run(['espeak-ng','-v',voice,'-s','135','-w',str(wav),'--',text],check=True)
+                          subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(wav),'-ac','1','-b:a','32k',str(mp3)],check=True)
+                          bank[text] = base64.b64encode(mp3.read_bytes()).decode('ascii')
+          target.write_text('Object.assign(window.speechBank ||= {}, '+json.dumps(bank, ensure_ascii=False)+');\n')
+          print('Recorded',len(bank),'unique phrases')
+          PY
+      - name: Commit generated audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extra-speech.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Generate bilingual lesson audio"
+          git push
