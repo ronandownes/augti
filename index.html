@@ -7,15 +7,30 @@
 <article><small id="count"></small><div aria-live="polite"><h1 id="lt" lang="lt"></h1><p id="en"></p></div>
 <button class="dark" onclick="say(1)">▶ 1×</button> <button onclick="say(.72)">▶ 0.72×</button>
 <div id="answers"></div><small id="msg" role="status"></small></article></section>
-<nav><button id="prev" onclick="show(i-1)" aria-label="Previous">←</button><button onclick="show(4)">🐾 Quiz</button><button class="dark" id="next" onclick="show(i+1)" aria-label="Next">→</button></nav></main>
+<nav><button onclick="build(0)">👏 pa · sa · kei</button><button onclick="build(1)">👏 pui · kiai</button><button onclick="build(2)">👏 lo · ja</button></nav><nav><button id="prev" onclick="show(i-1)" aria-label="Previous">←</button><button onclick="show(4)">🐾 Quiz</button><button class="dark" id="next" onclick="show(i+1)" aria-label="Next">→</button></nav></main>
 <footer><small>Tap either animal to hear its name. Use ← and → to move through the lesson.</small></footer>
 <script>
 const lines=[['Šuo.','A dog.'],['Katė.','A cat.'],['Šuo loja.','The dog is barking.'],['Šuo loja ant katės.','The dog is barking at the cat.'],['Kas loja?','Who is barking?',0],['Ant ko loja šuo?','Who is the dog barking at?',1],['Kas loja ant katės?','Who is barking at the cat?',0]]
 const el=id=>document.getElementById(id)
 let i=3,current
 function phrase(pair){current=pair;el('lt').textContent=pair[0];el('en').textContent=pair[1];el('en').hidden=!el('english').checked}
+function build(k){
+let [parts,meaning]=[[['pa','sa','kei'],'You said'],[['pui','kiai'],'Very well'],[['lo','ja'],'Barks']][k],n=0
+el('count').textContent='Tap the syllables in order'
+el('answers').replaceChildren();el('msg').textContent=''
+phrase([parts.join(' · '),meaning])
+let whole=parts.join('')
+current=[whole,meaning]
+for(let part of [...parts.slice(1),parts[0]]){
+let b=document.createElement('button');b.textContent=part;b.lang='lt'
+b.onclick=()=>{if(part!==parts[n]){el('count').textContent='↻  '+parts[n];return}
+b.disabled=true;n++;el('lt').textContent=parts.slice(0,n).join(' · ')
+if(n===parts.length){phrase([whole,meaning]);el('count').textContent='✓  Say it aloud';say(.88,whole)}
+else {el('count').textContent=n+' / '+parts.length;say(.8,part)}}
+el('answers').append(b)}
+}
 function show(n){window.speechSynthesis?.cancel();i=(n+lines.length)%lines.length;phrase(lines[i]);el('count').textContent=(i+1)+' / '+lines.length;el('msg').textContent='';el('answers').innerHTML=i<4?'':'<button onclick="pick(0)">🐕</button> <button onclick="pick(1)">🐈</button>';el('next').textContent=i===6?'↻':'→'}
 function pick(k){if(i<4)show(k);else if(k===lines[i][2]){phrase([lines[0],['Ant katės.','At the cat.'],lines[3]][i-4]);el('answers').textContent='✓'}else{phrase(lines[i]);el('msg').textContent='↻'}say(1)}
-function say(rate){let s=window.speechSynthesis,v=s?.getVoices().find(x=>/^lt(-|_|$)/i.test(x.lang));function missing(){el('msg').textContent='No Lithuanian audio available. Try a device with a Lithuanian voice.'}if(!v)return missing();s.cancel();let u=new SpeechSynthesisUtterance(current[0]);u.voice=v;u.lang=v.lang;u.rate=rate;u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))missing()};s.speak(u)}
-window.speechSynthesis?.getVoices();el('english').onchange=()=>phrase(current);document.onkeydown=e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};show(i)
+function say(rate,word=current[0]){let s=window.speechSynthesis,v=s?.getVoices().find(x=>/^lt(-|_|$)/i.test(x.lang));function missing(){el('msg').textContent='No Lithuanian audio available. Try a device with a Lithuanian voice.'}if(!v)return missing();s.cancel();let u=new SpeechSynthesisUtterance(word);u.voice=v;u.lang=v.lang;u.rate=rate;u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))missing()};s.speak(u)}
+window.speechSynthesis?.getVoices();el('english').onchange=()=>el('en').hidden=!el('english').checked;document.onkeydown=e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};show(i)
 </script></html>
