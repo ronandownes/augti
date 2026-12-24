@@ -130,94 +130,13 @@ function audioLabel(){
 }
 let preferredRate=1;try{preferredRate=Number(localStorage.getItem('augti-pace'))||1}catch{};if(![.5,.65,.8,1,1.15].includes(preferredRate))preferredRate=1;
 el('paceChoice').value=String(preferredRate);el('paceChoice').onchange=()=>{preferredRate=Number(el('paceChoice').value);try{localStorage.setItem('augti-pace',String(preferredRate))}catch{};say()};
-// Lead-in is part of the MP3 stream, so the audio output can wake before speech.
-// An empty Layer III frame has zero side information and zero spectral data.
-function withAudioLeadIn(clip,rate=1){
- try{
-  const raw=atob(clip),byte=i=>raw.charCodeAt(i);
-  let start=0;
-  if(raw.slice(0,3)==='ID3'&&raw.length>=10){
-   start=10+((byte(6)&127)<<21)+((byte(7)&127)<<14)+((byte(8)&127)<<7)+(byte(9)&127);
-   if(byte(5)&16)start+=10;
-  }
-  const b1=byte(start+1),b2=byte(start+2),b3=byte(start+3);
-  const version=(b1>>3)&3,layer=(b1>>1)&3,br=(b2>>4)&15,sr=(b2>>2)&3;
-  if(byte(start)!==255||(b1&224)!==224||version===1||layer!==1||!(b1&1)||br===0||br===15||sr===3)return clip;
-  const hz=[44100,48000,32000][sr]/(version===3?1:version===2?2:4);
-  const kbps=(version===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[br];
-  const samples=version===3?1152:576;
-  const length=Math.floor(samples/8*kbps*1000/hz)+((b2>>1)&1);
-  if(length<24||start+length>raw.length)return clip;
-  const frame=raw.slice(start,start+4)+'\x00'.repeat(length-4);
-  // Keep the silence about 2 seconds even when playback speed changes.
-  const count=Math.ceil(2*rate*hz/samples);
-  // Put the lead-in after any ID3 tag and before all original audio frames.
-  return btoa(raw.slice(0,start)+frame.repeat(count)+raw.slice(start));
- }catch{return clip}
-}
-
-// Web Audio plays a decoded buffer directly: no MP3 startup/seek at speech onset.
-// Reuse a quiet copy of the recording to keep audio routes awake during the lead-in.
-let audioContext=null,activeSource=null,recordedRun=0;
-const decodedClips=new Map();
-function stopRecorded(){
- recordedRun++;player.pause();player.onended=null;
- if(activeSource){const old=activeSource;activeSource=null;old.onended=null;try{old.stop()}catch{}}
-}
-function playRecorded(clip,rate,onEnd,onError){
- stopRecorded();const run=recordedRun;
- const fail=()=>{if(run===recordedRun)onError?.()};
- const mediaFallback=()=>{
-  if(run!==recordedRun)return;
-  player.src='data:audio/mpeg;base64,'+withAudioLeadIn(clip,rate);
-  player.preservesPitch=true;player.playbackRate=rate;
-  player.onended=()=>{if(run===recordedRun)onEnd?.()};
-  player.play().catch(e=>{if(e.name!=='AbortError')fail()});
- };
- // Use the pitch-preserving native player at non-standard speeds.
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC||rate!==1){mediaFallback();return}
- try{
-  audioContext=audioContext||new AC();
-  const context=audioContext;
-  // Resume within the tap handler, not after decoding.
-  const resume=context.state==='running'?Promise.resolve():context.resume();
-  let decoded=decodedClips.get(clip);
-  if(!decoded){
-   const bytes=Uint8Array.from(atob(clip),c=>c.charCodeAt(0));
-   decoded=new Promise((resolve,reject)=>context.decodeAudioData(bytes.buffer,resolve,reject));
-   decodedClips.set(clip,decoded);
-   decoded.catch(()=>decodedClips.delete(clip));
-   if(decodedClips.size>24)decodedClips.delete(decodedClips.keys().next().value);
-  }
-  Promise.all([resume,decoded]).then(([,speech])=>{
-   if(run!==recordedRun)return;
-   const lead=Math.ceil(1.6*speech.sampleRate);
-   const tail=Math.ceil(.25*speech.sampleRate);
-   const padded=context.createBuffer(speech.numberOfChannels,lead+speech.length+tail,speech.sampleRate);
-   for(let c=0;c<speech.numberOfChannels;c++){
-    const input=speech.getChannelData(c),output=padded.getChannelData(c);
-    // Warm up the audio output with the source at -40 dB, then play it untouched.
-    // Fade the quiet pre-roll at its boundaries.
-    for(let n=0;n<lead;n++){
-     const fade=Math.min(1,n/256,(lead-1-n)/256);
-     output[n]=input[n%input.length]*.01*fade;
-    }
-    output.set(input,lead);
-   }
-   const source=context.createBufferSource();source.buffer=padded;source.connect(context.destination);
-   activeSource=source;source.onended=()=>{if(activeSource===source)activeSource=null;if(run===recordedRun)onEnd?.()};
-   source.start();
-  }).catch(mediaFallback);
- }catch{mediaFallback()}
-}
-
 function say(rate=preferredRate,word=current[lang]){
  stopParts();if(hiddenReply)return;
  player.pause(); window.speechSynthesis?.cancel();
  const clip=piperClip(word);
  if(clip){
- playRecorded(clip,rate,null,()=>{el('msg').textContent=ui('Tap play again','Paspausk dar kartą')});return;
+ player.src='data:audio/mpeg;base64,'+clip;player.preservesPitch=true;player.playbackRate=rate;
+ player.play().catch(e=>{if(e.name!=='AbortError')el('msg').textContent=ui('Tap play again','Paspausk dar kartą')});return;
  }
  if(scene===10&&!dialect){
  const code=lang?'en':'lt',voice=window.speechSynthesis?.getVoices().find(v=>v.lang.toLowerCase().split(/[-_]/)[0]===code);
@@ -276,7 +195,7 @@ ltSplits.set('Ant katės.','Ant ka·tės.');ltSplits.set('pasakei','pa·sa·kei'
 ltSplits.set('Aš mokausi angliškai.','Aš mo·kau·si ang·liš·kai.');ltSplits.set('Aš važiuoju į mokyklą ir mokausi angliškai.','Aš va·žiuo·ju į mo·kyk·lą ir mo·kau·si ang·liš·kai.');
 const enSplits=new Map(["bark·ing","hel·lo","morn·ing","ver·y","re·peat","cor·rect·ly","cof·fee","sug·ar","de·li·cious","um·brel·la","Christ·mas","mer·ry","o·pen","love·ly","Ga·bi·ja’s","ex·ams","do·ing","cel·e·brate","ce·pe·li·nai","tem·per·a·ture","de·grees","snow·ing","fore·casts","weath·er","hop·ing","driv·ing","trav·el·ling","learn·ing","Lith·u·a·ni·an","Eng·lish","to·geth·er","brief·ly","un·der·stand","wel·come","good·bye","a·bout","go·ing","de·light·ed","a·gain"].map(s=>[s.replaceAll('·','').toLowerCase(),s]));
 let partTimer=null,partRun=0;
-function stopParts(){partRun++;clearTimeout(partTimer);stopRecorded();for(const b of Array.from(el('partTokens').children))b.classList?.remove('speaking')}
+function stopParts(){partRun++;clearTimeout(partTimer);player.onended=null;for(const b of Array.from(el('partTokens').children))b.classList?.remove('speaking')}
 function showParts(kind){
  if(hiddenReply||scene!==9)return;
  stopParts();player.pause();const box=el('partTokens');box.replaceChildren();
@@ -293,7 +212,9 @@ function playPartList(entries,btns,start,single){
  stopParts();player.pause();const run=partRun;
  const next=k=>{
   if(run!==partRun||k>=entries.length)return;const item=entries[k];if(!item.audio){if(!single)next(k+1);return}
-  btns[k].classList?.add('speaking');playRecorded(item.audio,preferredRate,()=>{btns[k].classList?.remove('speaking');if(!single&&run===partRun)partTimer=setTimeout(()=>next(k+1),350)},()=>{btns[k].classList?.remove('speaking')})
+  btns[k].classList?.add('speaking');player.src='data:audio/mpeg;base64,'+item.audio;player.preservesPitch=true;player.playbackRate=preferredRate;
+  player.onended=()=>{btns[k].classList?.remove('speaking');if(!single&&run===partRun)partTimer=setTimeout(()=>next(k+1),350)};
+  player.play().catch(()=>{btns[k].classList?.remove('speaking')})
  };next(start)
 }
 function syllableText(){
