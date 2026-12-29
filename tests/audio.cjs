@@ -45,16 +45,17 @@ for(const [voice,language] of [['ingute',0],['reginute1',0],['alan',1],['jenny_d
     const word=pair[language];
     const found=app.run(voice,language,pair);
     assert.ok(found?.clip, 'Missing '+voice+' audio for '+word);
-    assert.equal(player.src,'data:audio/mpeg;base64,'+found.clip,word);
+    const external=found.clip.startsWith('audio/');
+    assert.equal(player.src,external ? found.clip : 'data:audio/mpeg;base64,'+found.clip,word);
     assert.equal(player.playbackRate,0.8);
     assert.ok(elements.statusAudio.textContent.includes(found.label));
     const bank=context.window.piperBanks[voice];
     const preferred=bank[word] || bank[word.replaceAll('’',"'")];
     if(preferred) assert.equal(found.clip,preferred,voice+' '+word);
-    const bytes=Buffer.from(found.clip,'base64');
+    const bytes=external ? fs.readFileSync(path.join(root,found.clip)) : Buffer.from(found.clip,'base64');
     assert.ok(bytes.length>200 && (bytes.toString('ascii',0,3)==='ID3' ||
       (bytes[0]===255 && (bytes[1]&224)===224)), 'Invalid MP3 for '+word);
-    keys.add(found.clip); count++;
+    keys.add(bytes.toString('base64')); count++;
   }
   if(language) for(const text of ['I’m learning English.', 'I’m travelling to school and learning English.']){
     assert.ok(app.run(voice,1,['',text])?.clip,text);

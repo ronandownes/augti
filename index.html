@@ -179,7 +179,7 @@ function say(rate=preferredRate,word=current[lang]){
  player.pause(); window.speechSynthesis?.cancel();
  const clip=recordingFor(word)?.clip;
  if(clip){
- player.src='data:audio/mpeg;base64,'+clip;player.preservesPitch=true;player.playbackRate=rate;
+ player.src=clip.startsWith('audio/') ? clip : 'data:audio/mpeg;base64,'+clip;player.preservesPitch=true;player.playbackRate=rate;
  player.play().catch(e=>{if(e.name!=='AbortError')el('msg').textContent=ui('Tap play again','Paspausk dar kartą')});return;
  }
  if(!dialect){
