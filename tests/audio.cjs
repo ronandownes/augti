@@ -1,4 +1,4 @@
-// Exercise the same voice packs, fallbacks and playback code as index.html.
+// Exercise the same voice packs and playback code as index.html.
 // Run with node tests/audio.cjs, including on machines without installed voices.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -23,11 +23,10 @@ const player = {
   play(){this.paused=false; return Promise.resolve()}
 };
 Object.assign(context, {player, el:id=>elements[id], clearTimeout});
-const data = js.split('\n').filter(l=>/^const (clips|lines|whole|ui|voiceNames)=/.test(l)).join('\n');
+const data = js.split('\n').filter(l=>/^const (lines|whole|ui|voiceNames)=/.test(l)).join('\n');
 const app = vm.runInContext([
   data, section('const dialogs=', 'const topics='),
   'let dialect=false,hiddenReply=false,lang=0,voiceChoice,current,preferredRate=0.8;',
-  'Object.assign(clips,window.speechBank);',
   section('function recordingFor(', 'let preferredRate='),
   section('function say(', 'function phrase('),
   `({
