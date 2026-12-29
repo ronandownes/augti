@@ -31,7 +31,7 @@ const app = vm.runInContext([
   section('function recordingFor(', 'let preferredRate='),
   section('function say(', 'function phrase('),
   `({
-    lessons:[lines,...dialogs], practice:[...whole,['Ant katės.','At the cat.']],
+    lessons:[lines,...dialogs], alternatives:englishAlternatives, practice:[...whole,['Ant katės.','At the cat.']],
     run(voice, language, pair, hidden=false, local=false) {
       current=pair; lang=language; voiceChoice=voice; hiddenReply=hidden; dialect=local;
       player.src=''; audioLabel(); say(); return recordingFor(pair[lang]);
@@ -57,8 +57,8 @@ for(const [voice,language] of [['ingute',0],['reginute1',0],['alan',1],['jenny_d
       (bytes[0]===255 && (bytes[1]&224)===224)), 'Invalid MP3 for '+word);
     keys.add(bytes.toString('base64')); count++;
   }
-  if(language) for(const text of ['I’m learning English.', 'I’m travelling to school and learning English.']){
-    assert.ok(app.run(voice,1,['',text])?.clip,text);
+  if(language) for(const pair of app.alternatives.values()){
+    assert.ok(app.run(voice,1,pair)?.clip,pair[1]);
   }
   app.run(voice,language,app.lessons[10][1],true);
   assert.equal(player.src,'','Do not reveal hidden answers');
@@ -68,6 +68,17 @@ assert.equal(app.run('ingute',0,['Labas!'],false,true),null);
 assert.equal(player.src,'','Do not replace Samogitian with standard Lithuanian');
 elements.msg.textContent=undefined;
 assert.ok(app.run('missing-voice',0,['Ačiū! Stengiuosi. 😊'])?.clip);
+for (const pair of [...app.lessons.slice(1).flat(),...app.alternatives.values()]) {
+  for(const lang of [0,1]) {
+    const {clip}=app.run('missing-voice',lang,pair);
+    assert.ok(clip,pair[lang]);
+    if(clip.startsWith('audio/')) {
+      assert.ok(clip.startsWith(lang?'audio/en-':'audio/lt-'));
+      assert.equal(player.src,clip);
+      assert.ok(fs.statSync(path.join(root,clip)).size>200);
+    }
+  }
+}
 assert.equal(elements.msg.textContent,undefined);
 console.log(count,'playback checks passed with',keys.size,'distinct recordings.');
 if (process.argv.includes('--decode')) {

@@ -159,7 +159,7 @@ function recordingFor(word) {
  const find = bank => bank?.[word] || bank?.[word.replace(/’/g,"'")];
  const preferred = find(window.piperBanks?.[voiceChoice]);
  if (preferred) return {clip:preferred, label:voiceNames[voiceChoice]+' · Piper AI-generated'};
- const shared = find(clips);
+ const shared = clips[(lang?'en:':'lt:')+word] || find(clips);
  return shared ? {clip:shared, label:'Lesson recording · shared voice'} : null;
 }
 function audioLabel() {
@@ -243,6 +243,11 @@ dialogs.push([["Labas! Kokia pas jus šiandien temperatūra?","Hey! What tempera
 dialogs.push([["Aš vairuoju į mokyklą.","I’m driving to school."],["Aš važiuoju į mokyklą.","I’m travelling to school."],["Man patinka vairuoti.","I like driving."],["Aš mokausi lietuviškai.","I’m learning Lithuanian."],["Dabar sujunk.","Now put it together."],["Judam toliau.","Let’s move on."],["Trumpai.","Briefly."],["Labai gerai.","Very good."],["Aš važiuoju į mokyklą ir mokausi lietuviškai.","I’m travelling to school and learning Lithuanian."]]);
 const tourLesson=[["Sveiki atvykę į Plungę!","Welcome to Plungė!","Svei·ki at·vy·kę į Plun·gę!",3],["Aš būsiu jūsų gidas.","I’ll be your tour guide.","Aš bū·siu jū·sų gi·das.",3],["Esu airis, bet mokausi lietuviškai.","I’m Irish, but I’m learning Lithuanian.","E·su ai·ris, bet mo·kau·si lie·tu·viš·kai.",3],["Plungė – labai gražus miestas.","Plungė is a very beautiful town.","Plun·gė – la·bai gra·žus mies·tas.",3],["Tai miesto centras.","This is the town centre.","Tai mies·to cen·tras.",3],["Čia yra gražus parkas.","There is a beautiful park here.","Čia y·ra gra·žus par·kas.",1],["Parke daug medžių ir tvenkinių.","There are many trees and ponds in the park.","Par·ke daug me·džių ir tven·ki·nių.",1],["Štai Oginskių rūmai.","Here is the Ogiński Palace.","Štai O·gins·kių rū·mai.",0],["Rūmuose veikia Žemaičių dailės muziejus.","The Samogitian Art Museum is housed in the palace.","Rū·muo·se vei·kia Že·mai·čių dai·lės mu·zie·jus.",0],["Dabar važiuojame į Platelius.","Now we are going to Plateliai.","Da·bar va·žiuo·ja·me į Pla·te·lius.",4],["Tai Platelių ežeras.","This is Lake Plateliai.","Tai Pla·te·lių e·že·ras.",4],["Čia stovi sena medinė bažnyčia.","An old wooden church stands here.","Čia sto·vi se·na me·di·nė baž·ny·čia.",5],["Netoliese yra Beržoras.","Beržoras is nearby.","Ne·to·lie·se y·ra Ber·žo·ras.",6],["Tai Palangos bažnyčia.","This is Palanga Church.","Tai Pa·lan·gos baž·ny·čia.",7],["Mano uošvienė tikrai juoksis!","My mother-in-law will definitely laugh!","Ma·no uoš·vie·nė tik·rai juok·sis!",3],["Ačiū už dėmesį!","Thank you for listening!","A·čiū už dė·me·sį!",3]];dialogs.push(tourLesson.map(r=>r.slice(0,2)));
 const realConversation=[["Šaunuolis, mokinkis toliau!","Well done, keep learning!"],["Ačiū! Stengiuosi. 😊","Thank you! I’m trying. 😊"],["Ar pastebėjai, kad paspaudusi „EN“ gali mokytis anglų kalbos?","Did you notice that when you tap EN, you can learn English too?"],["Jokio spaudimo!","No pressure!"],["Bet geriausi mokytojai, tokie kaip tu ir aš, turi būti ir geriausi mokiniai.","But the best teachers, like you and me, must also be the best students."]];dialogs.push(realConversation);
+// These two lines change when the learner switches to English. Include them in the audio build.
+const englishAlternatives=new Map([
+ ['8:3',['Aš mokausi angliškai.','I’m learning English.']],
+ ['8:8',['Aš važiuoju į mokyklą ir mokausi angliškai.','I’m travelling to school and learning English.']]
+]);
 const syllableRows=[["Šuo.","Ka·tė.","Šuo lo·ja.","Šuo lo·ja ant ka·tės.","Kas lo·ja?","Ant ko lo·ja šuo?","Kas lo·ja ant ka·tės?"],["La·bas ry·tas!","La·bas! Kaip se·ka·si?","Ge·rai, a·čiū. O tau?","La·bai ge·rai!","Ar ga·li pa·kar·to·ti?","Ži·no·ma. La·bai ge·rai.","Ar tei·sin·gai pa·sa·kiau?","Pui·kiai pa·sa·kei!"],["Gal ka·vos?","Taip, pra·šau.","Su pie·nu ar be pie·no?","Su pie·nu, pra·šau.","O cuk·raus?","Ne, a·čiū.","Štai ta·vo ka·va.","A·čiū, la·bai ska·nu!"],["Gal ei·nam pa·si·vaikš·čio·ti?","Bet ly·ja!","Ar tu·ri skė·tį?","Taip, tu·riu.","Kur ei·sim?","Ei·kim į par·ką.","Ar tau šal·ta?","Ne, man šil·ta."],["Links·mų Ka·lė·dų!","A·čiū, tau taip pat!","Ši do·va·na tau.","Ar ga·liu ją a·ti·da·ry·ti?","Ži·no·ma!","Ko·kia gra·ži do·va·na!","Ar tau pa·tin·ka?","La·bai! A·čiū!"],["Ar gir·dė·jai a·pie Ga·bi·jos eg·za·mi·nus?","Taip, gir·dė·jau!","Jai ir to·liau pui·kiai se·ka·si.","Kaip jai se·kė·si per pas·ku·ti·nius du eg·za·mi·nus?","A·bu eg·za·mi·nai jai pui·kiai pa·vy·ko.","La·bai džiau·giuo·si!","At·švęs·ki·me su ce·pe·li·nais!","Du eg·za·mi·nai – du ce·pe·li·nai!"],["La·bas!","Kaip se·ka·si?","Ge·rai, a·čiū.","Ar su·pran·ti?","Su·pran·tu.","A·čiū.","Pra·šom.","Vi·so ge·ro!"],["La·bas! Ko·kia pas jus šian·dien tem·pe·ra·tū·ra?","Pas mus da·bar 7 laips·niai ši·lu·mos.","Ma·nau, pas jus a·pie 4 laips·nius ši·lu·mos.","Ar pas jus snin·ga?","Ste·bė·ki·me o·rų prog·no·zes.","Ar per Ka·lė·das snigs?","Pa·žiū·rė·ki·me, pas ką Ka·lė·dos bus bal·tos!","Aš ti·kiuo·si bal·tų Ka·lė·dų!"],["Aš vai·ruo·ju į mo·kyk·lą.","Aš va·žiuo·ju į mo·kyk·lą.","Man pa·tin·ka vai·ruo·ti.","Aš mo·kau·si lie·tu·viš·kai.","Da·bar su·junk.","Ju·dam to·liau.","Trum·pai.","La·bai ge·rai.","Aš va·žiuo·ju į mo·kyk·lą ir mo·kau·si lie·tu·viš·kai."]];
 syllableRows.push(tourLesson.map(r=>r[2]));
 syllableRows[4].push(
@@ -478,8 +483,7 @@ function renderTalk(){
  stopParts();player.pause();window.speechSynthesis?.cancel()
  const group=dialogs[scene-1]
  let pair=group[turn];
- if(lang&&scene===8&&turn===3)pair=['Aš mokausi angliškai.','I’m learning English.'];
- if(lang&&scene===8&&turn===8)pair=['Aš važiuoju į mokyklą ir mokausi angliškai.','I’m travelling to school and learning English.'];
+ if(lang)pair=englishAlternatives.get(scene+':'+turn)||pair;
  phrase(dialect?[dialectPairs[turn][2],dialectPairs[turn][1]]:pair);
  el('audioControls').hidden=hiddenReply;
  el('partsControls').hidden=hiddenReply||scene!==9||!window.tourParts?.[voiceChoice];el('wordMode').textContent=ui('Words','Žodžiai');el('syllableMode').textContent=ui('Syllables','Skiemenys');el('syllableMode').hidden=!!lang;

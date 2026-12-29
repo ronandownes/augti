@@ -27,21 +27,24 @@ function build(synthesise=record) {
   const start = html.indexOf('const dialogs=');
   const end = html.indexOf('const topics=',start);
   assert(start>=0 && end>start, 'Missing lesson data');
-  const dialogs = new Function(html.slice(start,end)+';return dialogs;')();
+  const pairs = new Function(html.slice(start,end)+
+    ';return [...dialogs.flat(), ...englishAlternatives.values()];')();
   const original = fs.readFileSync(manifest,'utf8');
   assert(original.startsWith(prefix) && original.trimEnd().endsWith(');'), 'Unrecognised audio index');
   const bank = JSON.parse(original.slice(prefix.length,original.lastIndexOf(');')));
   const additions=[];
-  for(const [lt,en] of dialogs.flat()) {
+  for(const [lt,en] of pairs) {
     for(const [voice,key] of [['lt',lt],['en',en]]) {
       const phrase=spokenText(key);
       assert(phrase, 'Missing spoken text for '+key);
-      if (bank[key] && (!bank[key].startsWith('audio/') || fs.existsSync(bank[key]))) continue;
+      const id=voice+':'+key;
+      const previous=bank[id] || bank[key];
+      if (previous && (!previous.startsWith('audio/') || fs.existsSync(previous))) continue;
       const file = 'audio/'+voice+'-'+digest(voice+'\n'+phrase).slice(0,32)+'.mp3';
       fs.mkdirSync('audio',{recursive:true});
       if(!fs.existsSync(file)) synthesise(voice,phrase,file);
       assert(fs.statSync(file).size>200, 'Empty audio for '+key);
-      bank[key]=file;
+      bank[id]=file;
       additions.push(key);
     }
   }
@@ -53,7 +56,7 @@ function build(synthesise=record) {
     fs.writeFileSync(manifest,updated);
     fs.writeFileSync(source,html.replace(/extra-speech\.js\?v=[0-9a-f]+/,version));
   }
-  console.log('Checked',dialogs.flat().length,'bilingual lesson lines. Added',additions.length,'recordings.');
+  console.log('Checked',pairs.length,'bilingual lesson lines. Added',additions.length,'recordings.');
   return additions.length;
 }
 if (require.main === module) build();
