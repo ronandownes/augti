@@ -52,9 +52,11 @@ function build(render) {
   const tag='<script src="audio/voices.js?v='+digest(data).slice(0,12)+'"></script>';
   const anchor='<script src="jenny_dioco-parts.js"></script>';
   assert(html.includes(anchor));
-  const next=html.replace(/<script src="audio\/voices\.js\?v=\w+"><\/script>/g,'').replace(anchor,anchor+tag);
+  const words=require('./word-audio.cjs').buildWords(pairs,voices,render);
+  const next=html.replace(/<script src="audio\/voices\.js\?v=\w+"><\/script>/g,'').replace(anchor,anchor+tag)
+    .replace(/audio\/words\.js\?v=\w+/g,'audio/words.js?v='+words.version);
   if(next!==html)fs.writeFileSync('index.html',next);
-  return jobs.length;
+  return jobs.length+words.count;
 }
 if(require.main===module)build(jobs=>execFileSync('python3',['scripts/render-piper.py'],
   {input:JSON.stringify(jobs),stdio:['pipe','inherit','inherit']}));
