@@ -51,7 +51,8 @@ for(const [voice,language] of [['ingute',0],['reginute1',0],['alan',1],['jenny_d
     assert.ok(elements.statusAudio.textContent.includes(found.label));
     const bank=context.window.piperBanks[voice];
     const preferred=bank[word] || bank[word.replaceAll('’',"'")];
-    if(preferred) assert.equal(found.clip,preferred,voice+' '+word);
+    assert.ok(preferred,'Missing Piper recording for '+voice+' '+word);
+    assert.equal(found.clip,preferred,voice+' '+word);
     const bytes=external ? fs.readFileSync(path.join(root,found.clip)) : Buffer.from(found.clip,'base64');
     assert.ok(bytes.length>200 && (bytes.toString('ascii',0,3)==='ID3' ||
       (bytes[0]===255 && (bytes[1]&224)===224)), 'Invalid MP3 for '+word);
@@ -66,20 +67,6 @@ for(const [voice,language] of [['ingute',0],['reginute1',0],['alan',1],['jenny_d
 assert.equal(elements.msg.textContent,undefined);
 assert.equal(app.run('ingute',0,['Labas!'],false,true),null);
 assert.equal(player.src,'','Do not replace Samogitian with standard Lithuanian');
-elements.msg.textContent=undefined;
-assert.ok(app.run('missing-voice',0,['Ačiū! Stengiuosi. 😊'])?.clip);
-for (const pair of [...app.lessons.slice(1).flat(),...app.alternatives.values()]) {
-  for(const lang of [0,1]) {
-    const {clip}=app.run('missing-voice',lang,pair);
-    assert.ok(clip,pair[lang]);
-    if(clip.startsWith('audio/')) {
-      assert.ok(clip.startsWith(lang?'audio/en-':'audio/lt-'));
-      assert.equal(player.src,clip);
-      assert.ok(fs.statSync(path.join(root,clip)).size>200);
-    }
-  }
-}
-assert.equal(elements.msg.textContent,undefined);
 console.log(count,'playback checks passed with',keys.size,'distinct recordings.');
 if (process.argv.includes('--decode')) {
   const {spawnSync}=require('node:child_process');

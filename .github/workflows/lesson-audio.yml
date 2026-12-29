@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - index.html
-      - extra-speech.js
+      - scripts/render-piper.py
+      - audio/**
       - scripts/build-lesson-audio.cjs
       - tests/audio*.cjs
       - .github/workflows/lesson-audio.yml
@@ -22,22 +23,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Install speech synthesizer
-        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
-      - name: Test a new bilingual lesson and build missing clips
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/augti-piper
+          key: augti-piper-1.9.3-medium-v1
+      - name: Install Piper and MP3 encoder
         run: |
-          node tests/audio-build.cjs --synthesise
+          python3 -m pip install --quiet piper-tts==1.9.3
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Generate the missing natural voices and test every lesson
+        run: |
+          node tests/audio-build.cjs
           node scripts/build-lesson-audio.cjs
           node tests/audio.cjs
+          node -e "require('./scripts/build-lesson-audio.cjs').build(()=>{throw Error('Repeated synthesis')})"
       - name: Commit only the updated audio and its version
         id: recordings
         run: |
-          git add index.html extra-speech.js
+          git add index.html
           if [ -d audio ]; then git add audio; fi
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add missing lesson recordings"
+          git commit -m "Add missing Piper voice recordings"
           git push origin HEAD:main
           echo "updated=true" >> "$GITHUB_OUTPUT"
       - name: Publish new recordings to Pages
