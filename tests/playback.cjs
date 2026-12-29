@@ -44,8 +44,12 @@ class AudioStub extends EventTarget {
 }
 
 function element() {
+  const classes = new Set();
   return {
-    children:[], dataset:{}, style:{}, classList:{add(){}, remove(){}, toggle(){}},
+    children:[], dataset:{}, style:{}, classList:{
+      add(cls){classes.add(cls)}, remove(cls){classes.delete(cls)},
+      contains(cls){return classes.has(cls)}, toggle(){}
+    },
     get options(){return this.children},
     append(...items){this.children.push(...items)},
     replaceChildren(...items){this.children = items},
@@ -148,4 +152,67 @@ flush();
 assert.equal(player.plays,beforePause+1);
 player.finish();
 state('Play',true);
-console.log('Verified pause, resume, speed, stop, replay, navigation and queued words.');
+
+async function checkWords() {
+  const preload = [];
+  const waiting = new Map();
+  context.window.wordPlayer = {
+    preload(voice, text) { preload.push([voice, text]); },
+    get(voice, key) { return new Promise(resolve=>waiting.set(voice+':'+key,resolve)); }
+  };
+  context.window.augtiWords = {ingute:{'pasivaikščioti':'walk-only'}};
+  const words = id=>byId(id).children.filter(b=>b.className==='playWord');
+  const click = (b,detail=1)=>b.onclick({detail,stopPropagation(){}});
+  const render = code=>vm.runInContext(code,context);
+  render('openScene(3)');
+  const lt=words('lt'), split=words('syllables');
+  assert.deepEqual(preload.at(-1),['ingute','Gal einam pasivaikščioti?']);
+  assert.deepEqual(lt.map(b=>b.textContent),['Gal','einam','pasivaikščioti']);
+  assert.equal(split[2].textContent.replaceAll('·',''),lt[2].textContent);
+  assert.equal(byId('lt').children.at(-1),'?');
+  const before=player.plays;
+  speed(.65);
+  await click(lt[2]);await click(lt[2],2);await click(lt[2],3);
+  assert.equal(player.plays,before+1,'Triple-click must trigger one word');
+  assert.equal(player.src,'data:audio/mpeg;base64,walk-only');
+  assert.equal(player.playbackRate,.65);
+  assert.ok(lt[2].classList.contains('speaking') && split[2].classList.contains('speaking'));
+  player.currentTime=.3;
+  toggle();state('Resume',true);toggle();state('Pause',false);
+  assert.equal(player.currentTime,.3);
+  player.finish();state('Play',true);
+  assert.ok(!lt[2].classList.contains('speaking'));
+  await click(split[2],0); // Keyboard activation
+  assert.equal(player.src,'data:audio/mpeg;base64,walk-only');
+  stop();
+  const sounds=words('respelling');
+  assert.equal(sounds[2].textContent,'pah-sih-VYKSH-choh-tih');
+  await click(sounds[2]);
+  assert.equal(player.src,'data:audio/mpeg;base64,walk-only','Respelling uses real Lithuanian word');
+  stop();toggle();
+  assert.equal(player.src,'audio/Gal einam pasivaikščioti?.mp3','Play restores the whole phrase');
+  const delayed=click(lt[1]);
+  stop();
+  waiting.get('ingute:einam')('late');
+  await delayed;state('Play',true);
+  const old=click(lt[0]);
+  await click(lt[2]);
+  waiting.get('ingute:gal')('older');
+  await old;
+  assert.equal(player.src,'data:audio/mpeg;base64,walk-only','Last tap wins');
+  render('hiddenReply=true;renderTalk()');
+  assert.equal(words('lt').length,0);
+  assert.equal(words('syllables').length,0);
+  assert.equal(byId('wordHint').hidden,true);
+  render('switchTo(1,false);openScene(8,3)');
+  assert.equal(words('lt')[0].textContent,'I’m');
+  const contraction=click(words('lt')[0]);
+  waiting.get("jenny_dioco:i'm")('English');
+  await contraction;
+  assert.equal(player.src,'data:audio/mpeg;base64,English');
+  render('switchDialect(false)');
+  assert.equal(words('lt').length,0);
+  state('Play',true);
+  console.log('Verified playback controls, queued parts, individual words, language and recall.');
+}
+checkWords().catch(error=>{console.error(error);process.exitCode=1;});

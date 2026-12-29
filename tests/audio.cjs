@@ -75,3 +75,31 @@ if (process.argv.includes('--decode')) {
   }
   console.log('All tested MP3 files decoded.');
 }
+
+// Simulate loading the same lazy packs that a browser requests, then compare every token.
+(async()=>{
+ const loads=new Set();
+ context.document={
+   createElement(){return {remove(){}}},
+   head:{append(script){
+     assert(!loads.has(script.src),'Re-downloaded '+script.src);loads.add(script.src);
+     vm.runInContext(fs.readFileSync(path.join(root,script.src),'utf8'),context);
+     script.onload();
+   }}
+ };
+ const {words}=require('../scripts/word-audio.cjs');
+ for(const [voice,lang] of Object.entries({ingute:0,reginute1:0,alan:1,jenny_dioco:1})){
+   const pairs=[...app.lessons.flat(),...app.practice,...app.alternatives.values()];
+   for(const pair of pairs){
+     context.window.wordPlayer.preload(voice,pair[lang]);
+     for(const word of words(pair[lang])){
+       const encoded=await context.window.wordPlayer.get(voice,word);
+       assert(encoded,voice+' '+word);
+       const bytes=Buffer.from(encoded,'base64');
+       assert(bytes.length>500&&(bytes.toString('ascii',0,3)==='ID3'||bytes[0]===255));
+     }
+   }
+ }
+ assert.notEqual(await context.window.wordPlayer.get('ingute','pasivaikščioti'),await context.window.wordPlayer.get('reginute1','pasivaikščioti'));
+ console.log('Individual words covered for all lessons and voices in',loads.size,'packs.');
+})().catch(err=>{console.error(err);process.exitCode=1});

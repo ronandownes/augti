@@ -118,6 +118,17 @@ article{min-width:0}
 #soundGuide:not([hidden])+#en{margin:0 0 16px}
 #syllables .oneSyllable{font-size:13px;font-weight:450;margin-inline-start:10px;letter-spacing:0}
 @media(max-width:720px){#soundGuide:not([hidden])+#en{margin:0 0 10px}}
+/* Make each spelling a target without changing the phrase's typography. */
+.playWord{
+ appearance:none;display:inline-block;vertical-align:baseline;max-width:100%;
+ padding:0;border:0;border-radius:.16em;background:none;color:inherit;
+ font:inherit;letter-spacing:inherit;text-align:inherit;overflow-wrap:anywhere;
+ touch-action:manipulation;user-select:none;transition:background .12s,color .12s
+}
+@media(hover:hover){.playWord:hover{background:#e2f1e7}}
+.playWord:focus-visible{outline:2px solid #145448;outline-offset:2px}
+.playWord.speaking{color:#143d33;background:#ffe5a0}
+#wordHint{display:block;color:#49645c;font-size:14px;margin:0 0 10px}
 /* Reserve the same space for Play, Pause and Resume so Stop stays put. */
 article{container-type:inline-size}
 #audioControls{flex-wrap:wrap;gap:6px}
@@ -145,11 +156,12 @@ article{container-type:inline-size}
  <div class="soundCaption"><span>Sounds like</span><span>CAPS = stress</span></div>
  <p id="respelling"></p>
 </div><p id="en"></p><p id="dialectNote" hidden></p></div>
+<small id="wordHint" hidden></small>
 <div id="audioControls"><button id="playNormal" class="dark" onclick="togglePlayback()">Play</button><button id="stopPlayback" onclick="stopPlayback()" disabled>Stop</button><label id="paceLabel"><span id="paceCaption">Speed</span> <select id="paceChoice" aria-label="Playback speed"><option value="0.5">0.50×</option><option value="0.65">0.65×</option><option value="0.8">0.80×</option><option value="1" selected>1.00×</option><option value="1.15">1.15×</option></select></label><button id="meaningButton" onclick="toggleMeaning()" aria-pressed="false">Meaning</button></div><div id="partsControls" hidden><button id="wordMode" onclick="showParts('word')">Words</button> <button id="syllableMode" onclick="showParts('syllable')">Syllables</button><div id="partTokens"></div></div>
 <button id="dog" onclick="bark()">🐕 🔊 Šuo loja</button><div id="answers"></div><small id="msg" role="status"></small></article></section>
 <nav id="practice"></nav><nav id="navigation"><button id="prev" onclick="step(-1)" aria-label="Previous">←</button><button id="quiz" class="dark" onclick="show(4);say(1)">🐾 Viktorina · Quiz</button><button class="dark" id="next" onclick="step(1)" aria-label="Next">→</button></nav></main>
 <footer><small id="foot"></small><small><a href="research.html">Research &amp; learning design</a></small><small id="photoTools" hidden><button id="photoSwitch" onclick="togglePhoto()">Storybook</button> <a id="photoCredit" target="_blank" rel="noopener"></a> <a id="photoLicense" target="_blank" rel="noopener"></a></small><small id="dialectSources" hidden><a href="https://visit.telsiai.lt/lankytinos-vietos/menine-plokste-zemaiciu-kalbai/" target="_blank" rel="noopener">Listen to authentic Žemaičių recordings (Telšiai)</a> · <a href="https://en.wikivoyage.org/wiki/Samogitian_phrasebook" target="_blank" rel="noopener">Telšiai phrasebook</a> · <a href="https://www.omniglot.com/language/phrases/samogitian.htm" target="_blank" rel="noopener">Samogitian phrases</a></small><small><a href="https://github.com/RobertasTa/ingute" target="_blank" rel="noopener">Ingutė</a> · <a href="https://github.com/RobertasTa/reginute" target="_blank" rel="noopener">Reginutė</a> (Piper synthetic voices by Robertas &amp; Claude; Reginutė based on VU LIEPA). English: <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alan/medium" target="_blank" rel="noopener">Alan</a> and <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/jenny_dioco/medium" target="_blank" rel="noopener">Jenny</a> (Piper AI voices)</small><small id="statusAudio">🔊 Piper</small></footer>
-<script src="ingute.js"></script><script src="reginute1.js"></script><script src="school-voices.js"></script><script src="ingute-next.js"></script><script src="reginute1-next.js"></script><script src="alan-next.js"></script><script src="jenny_dioco-next.js"></script><script src="mirror-voices.js"></script><script src="plunge-photos.js"></script><script src="tour-photos.js"></script><script src="tour-voices.js"></script><script src="ingute-parts.js"></script><script src="reginute1-parts.js"></script><script src="alan-parts.js"></script><script src="jenny_dioco-parts.js"></script><script src="audio/voices.js?v=0048e6d61164"></script><script>
+<script src="ingute.js"></script><script src="reginute1.js"></script><script src="school-voices.js"></script><script src="ingute-next.js"></script><script src="reginute1-next.js"></script><script src="alan-next.js"></script><script src="jenny_dioco-next.js"></script><script src="mirror-voices.js"></script><script src="plunge-photos.js"></script><script src="tour-photos.js"></script><script src="tour-voices.js"></script><script src="ingute-parts.js"></script><script src="reginute1-parts.js"></script><script src="alan-parts.js"></script><script src="jenny_dioco-parts.js"></script><script src="audio/voices.js?v=0048e6d61164"></script><script src="audio/words.js?v=75e1eb7e0b9b0d6a5463"></script><script src="word-player.js"></script><script>
 const lines=[['Šuo.','A dog.'],['Katė.','A cat.'],['Šuo loja.','The dog is barking.'],['Šuo loja ant katės.','The dog is barking at the cat.'],['Kas loja?','Who is barking?',0],['Ant ko loja šuo?','Who is the dog barking at?',1],['Kas loja ant katės?','Who is barking at the cat?',0]]
 const el=id=>document.getElementById(id)
 
@@ -171,7 +183,7 @@ function voiceOptions(){
  sel.setAttribute('aria-label',lang?'English voice':'Lithuanian voice');el('voiceCaption').textContent=lang?'Voice':'Balsas';
 }
 voiceOptions();
-el('voiceChoice').onchange=()=>{stopPlayback();el('partTokens').replaceChildren();voiceChoice=el('voiceChoice').value;voiceSettings[lang?'en':'lt']=voiceChoice;try{localStorage.setItem(lang?'augti-english-voice':'augti-voice',voiceChoice)}catch{};audioLabel();say()};
+el('voiceChoice').onchange=()=>{stopPlayback();el('partTokens').replaceChildren();voiceChoice=el('voiceChoice').value;voiceSettings[lang?'en':'lt']=voiceChoice;try{localStorage.setItem(lang?'augti-english-voice':'augti-voice',voiceChoice)}catch{};preloadWords();audioLabel();say()};
 // The selected Piper voice is the only source for standard lessons.
 function recordingFor(word) {
  if (dialect || !word) return null;
@@ -187,6 +199,7 @@ function audioLabel() {
  el('voiceLabel').hidden=dialect;
 }
 let playback='idle', speech=null, nextPart=null;
+let activeWord=null;
 function setPlayback(state) {
  playback=state;
  const play=el('playNormal'), stop=el('stopPlayback');
@@ -213,6 +226,11 @@ function stopPlayback() {
   window.speechSynthesis.resume();
  }
  for(const b of el('partTokens').children)b.classList.remove('speaking');
+ if(activeWord){
+  for(const b of activeWord.buttons)b.classList.remove('speaking');
+  activeWord=null;
+  wordHint();
+ }
  setPlayback('idle');
 }
 function playCurrentClip() {
@@ -234,7 +252,7 @@ function playClip(clip,rate,finished=stopPlayback) {
 }
 function togglePlayback() {
  if(hiddenReply)return;
- if(playback==='idle'){say();return}
+ if(playback==='idle'||playback==='loading'){say();return}
  if(playback==='playing'){
   setPlayback('paused');
   if(nextPart)clearTimeout(partTimer);
@@ -286,12 +304,70 @@ function say(rate=preferredRate,word=current[lang]){
  setPlayback('playing');
  speechSynthesis.speak(u);
 }
-function phrase(pair){stopPlayback();el('partsControls').hidden=true;el('partTokens').replaceChildren();current=pair;el('lt').textContent=pair[lang];el('en').textContent=pair[1-lang];updateMeaning();
+function wordHint(){
+ el('wordHint').textContent=ui('Tap a word to hear it.','Paliesk žodį ir klausykis.');
+}
+function preloadWords(){
+ if(!hiddenReply&&!dialect)window.wordPlayer?.preload(voiceChoice,current[lang]);
+}
+async function playWord(word,event){
+ event.stopPropagation();
+ el('settings').open=false;
+ // A double or triple click is a single listening request.
+ if(dialect||hiddenReply||event.detail>1)return;
+ stopPlayback();
+ activeWord=word;
+ for(const b of word.buttons)b.classList.add('speaking');
+ let clip=window.augtiWords?.[voiceChoice]?.[word.key];
+ if(!clip){
+  const run=partRun;
+  setPlayback('loading');
+  el('wordHint').textContent=ui('Loading word…','Įkeliamas žodis…');
+  try{clip=await window.wordPlayer?.get(voiceChoice,word.key)}catch{}
+  // Stop, changing words, voice, or lesson cancels a late result.
+  if(run!==partRun||hiddenReply||dialect)return;
+  if(!clip){
+   stopPlayback();
+   el('wordHint').textContent=ui('Word recording pending. Try again shortly.','Žodžio įrašas dar neparuoštas. Pabandyk vėliau.');
+   return;
+  }
+ }
+ wordHint();
+ playClip(clip,preferredRate);
+}
+let phraseWords=[];
+function renderWords(target,text,words,phonics=false){
+ target.replaceChildren();
+ if(hiddenReply||dialect){target.textContent=text;return}
+ let end=0,index=0;
+ // Keep contractions together. Middle dots only divide syllables within a word.
+ const matcher=phonics?/[a-z]+(?:-[a-z]+)*/gi:/[\p{L}\p{M}\p{N}]+(?:[’'·][\p{L}\p{M}\p{N}]+)*/gu;
+ for(const match of text.matchAll(matcher)){
+  if(match.index>end)target.append(text.slice(end,match.index));
+  const token=match[0],plain=token.replaceAll('·','');
+  // Match by position so repeated words highlight only the chosen occurrence.
+  const word=words[index++]??={key:plain.toLowerCase().replaceAll('’',"'"),buttons:[]};
+  const b=document.createElement('button');
+  b.type='button';b.className='playWord';b.textContent=token;b.phonics=phonics;
+  if(word===activeWord)b.classList.add('speaking');
+  b.title=ui('Hear ','Klausyti ')+(phonics?word.key:plain);
+  b.onclick=event=>playWord(word,event);
+  word.buttons.push(b);target.append(b);
+  end=match.index+token.length;
+ }
+ if(end<text.length)target.append(text.slice(end));
+}
+function phrase(pair){stopPlayback();el('partsControls').hidden=true;el('partTokens').replaceChildren();current=pair;el('en').textContent=pair[1-lang];updateMeaning();
+ const words=phraseWords=[];
+ renderWords(el('lt'),pair[lang],words);
+ el('wordHint').hidden=!words.length;
+ wordHint();preloadWords();
  const s=el('syllables');
  s.lang=lang?'en':'lt';
- s.textContent=syllableText();
- s.hidden=hiddenReply||dialect||(lang && s.textContent===pair[lang]);
- if(!s.hidden && !lang && !s.textContent.includes('·') && ltSplits.has(pair[0]) && !pair[0].includes(' ')){
+ const split=syllableText();
+ s.hidden=hiddenReply||dialect||(lang && split===pair[lang]);
+ if(s.hidden)s.replaceChildren();else renderWords(s,split,words);
+ if(!s.hidden && !lang && !split.includes('·') && ltSplits.has(pair[0]) && !pair[0].includes(' ')){
   const note=document.createElement('span');
   note.className='oneSyllable';note.lang='en';note.textContent='One syllable';s.append(note);
  }
@@ -301,7 +377,7 @@ function button(parent,label,fn){let b=document.createElement('button');b.textCo
 function build(k,play=true){
  mode=k;solved=false;el('answers').replaceChildren();el('msg').textContent=''
  let parts=(lang?eng:elts)[k],n=0
- phrase(whole[k]);el('lt').textContent=parts.join(' · ')
+ phrase(whole[k]);el('lt').textContent=parts.join(' · ');el('wordHint').hidden=true
  el('syllables').hidden=true;renderSounds(true);el('count').textContent=ui('Tap the syllables in order','Sudėk žodžius iš eilės')
  if(play)say()
  for(let part of [...parts.slice(1),parts[0]]){
@@ -499,12 +575,11 @@ function renderSounds(inExercise = false) {
 
   const text = pronunciationText(current[0]);
   if (!text) return;
-  for (const token of text.split(/(\s+)/)) {
-    if (!token.trim()) { cue.append(token); continue }
-    const word = document.createElement('span');
-    word.textContent = token;
-    cue.append(word);
-  }
+  // The approximate spelling always plays the original Lithuanian word.
+  for(const w of phraseWords)w.buttons=w.buttons.filter(b=>!b.phonics);
+  if((text.match(/[a-z]+(?:-[a-z]+)*/gi)||[]).length===phraseWords.length)
+    renderWords(cue,text,phraseWords,true);
+  else cue.textContent=text;
   guide.hidden = false;
 }
 soundSwitch.onchange = () => {
@@ -591,7 +666,6 @@ function renderTalk(){
  el('partsControls').hidden=hiddenReply||scene!==9||!window.tourParts?.[voiceChoice];el('wordMode').textContent=ui('Words','Žodžiai');el('syllableMode').textContent=ui('Syllables','Skiemenys');el('syllableMode').hidden=!!lang;
  renderArt()
  el('count').textContent=(scene===10?(turn===0?ui('Her','Ji'):ui('You','Tu'))+' · ':'')+(turn+1)+' / '+group.length
- el('lt').textContent=hiddenReply?ui('Your turn…','Tavo eilė…'):current[lang]
  el('en').hidden=hiddenReply||!el('english').checked
  const note=el('dialectNote');note.hidden=!(scene===6&&dialect&&!hiddenReply&&el('english').checked);note.textContent=dialect?'Lietuvių: '+dialectPairs[turn][0]:'';
  el('msg').textContent='';el('answers').replaceChildren()
@@ -650,7 +724,7 @@ document.addEventListener('click',e=>{const s=el('settings');if(s.open&&!s.conta
 document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
 if(!scene&&location.hash!=='#quiz'&&params.has('line'))i=Math.min(turn,6)
 let start
-document.addEventListener('touchstart',e=>{start=e.target.closest('main')&&!e.target.closest('select, input, #partTokens, #practice')?e.touches[0]:null},{passive:true})
+document.addEventListener('touchstart',e=>{start=e.target.closest('main')&&!e.target.closest('select, input, #partTokens, #practice, .playWord')?e.touches[0]:null},{passive:true})
 document.addEventListener('touchend',e=>{if(!start)return;let t=e.changedTouches[0],dx=t.clientX-start.clientX;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(t.clientY-start.clientY))step(dx<0?1:-1);start=null},{passive:true})
 if(params.get('learn')==='sgs'){scene=6;switchTo(0,false)}else switchTo(params.get('learn')==='en'?1:0,false)
 </script></html>
