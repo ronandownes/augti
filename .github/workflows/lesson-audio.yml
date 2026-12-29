@@ -9,6 +9,7 @@ on:
       - audio/**
       - scripts/build-lesson-audio.cjs
       - tests/audio*.cjs
+      - tests/playback.cjs
       - .github/workflows/lesson-audio.yml
 permissions:
   contents: write
@@ -40,6 +41,7 @@ jobs:
           node tests/audio-build.cjs
           node scripts/build-lesson-audio.cjs
           node tests/audio.cjs
+          node tests/playback.cjs
           node -e "require('./scripts/build-lesson-audio.cjs').build(()=>{throw Error('Repeated synthesis')})"
       - name: Commit only the updated audio and its version
         id: recordings

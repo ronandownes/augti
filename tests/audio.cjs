@@ -17,7 +17,7 @@ const section = (start,end) => {
   assert(a >= 0 && b > a, 'Missing code section '+start);
   return js.slice(a,b);
 };
-const elements = {partTokens:{children:[]},msg:{},statusAudio:{},voiceLabel:{}};
+const elements = {playNormal:{classList:{toggle(){}}},stopPlayback:{},partTokens:{children:[]},msg:{},statusAudio:{},voiceLabel:{}};
 const player = {
   paused:true, addEventListener(){}, pause(){this.paused=true},
   play(){this.paused=false; return Promise.resolve()}
