@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,20);
 function words(text){
-  return (text.match(/[\p{L}\p{M}\p{N}]+(?:[’'][\p{L}\p{M}\p{N}]+)*/gu)||[])
+  return (text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[’'][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)||[])
     .map(t=>t.toLowerCase().replaceAll('’',"'"));
 }
 function spoken(word,language){
