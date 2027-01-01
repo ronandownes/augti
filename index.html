@@ -341,7 +341,7 @@ function renderWords(target,text,words,phonics=false){
  if(hiddenReply||dialect){target.textContent=text;return}
  let end=0,index=0;
  // Keep contractions together. Middle dots only divide syllables within a word.
- const matcher=phonics?/[a-z]+(?:-[a-z]+)*/gi:/[\p{L}\p{M}\p{N}]+(?:[’'·][\p{L}\p{M}\p{N}]+)*/gu;
+ const matcher=phonics?/[a-z]+(?:-[a-z]+)*/gi:/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[’'·][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
  for(const match of text.matchAll(matcher)){
   if(match.index>end)target.append(text.slice(end,match.index));
   const token=match[0],plain=token.replaceAll('·','');
