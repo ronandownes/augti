@@ -16,3 +16,7 @@ const {words}=require('../scripts/word-audio.cjs');
 assert.deepEqual(words('Gal einam pasivaikščioti?'),['gal','einam','pasivaikščioti']);
 assert.deepEqual(words('I’m learning English. 😊'),["i'm",'learning','english']);
 assert.deepEqual(words('4 laipsniai.'),['4','laipsniai']);
+
+assert.deepEqual(words('Mielieji! ❤️'),['mielieji']);
+assert.deepEqual(words('❤️ 🥂 😊'),[]);
+assert.deepEqual(words('ačiū'),['ačiū']);
