@@ -23,7 +23,7 @@
    return window.augtiWords?.[voice]?.[key]||null;
  }
  function preload(voice,text){
-   for(const word of text.match(/[\p{L}\p{M}\p{N}]+(?:[’'][\p{L}\p{M}\p{N}]+)*/gu)||[])get(voice,word);
+   for(const word of text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[’'][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)||[])get(voice,word);
  }
  window.wordPlayer={get,preload};
 })();
