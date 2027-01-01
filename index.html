@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:auto;max-width:980px;padding:3vw;background:#f8f6ec;color:#173f39;font:17px system-ui}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin:8px 0 22px}strong{font: bold 32px Georgia}strong:before{content:"✿";color:#cc562b;margin-right:8px}main{background:white;border-radius:26px;overflow:hidden;box-shadow:0 6px 30px #25452614}section{display:grid;grid-template-columns:58% 42%;align-items:center}figure{position:relative;margin:0}img{display:block;width:100%}figure button{position:absolute;inset:0 50% 0 0;background:transparent;border-radius:0;border:none}figure button+button{inset:0 0 0 50%}figure button:hover,figure button:focus-visible{background:#ffdf571c;box-shadow:inset 0 0 0 4px #e7af38}article,nav,footer{padding:22px}h1{font: bold clamp(32px,4vw,48px)/1.1 Georgia;margin:14px 0}p{color:#4a625d;margin:12px 0 22px}button{font:inherit;font-weight:600;cursor:pointer;background:#edf3ef;color:inherit;padding:12px 16px;border:0;border-radius:30px}button:hover{background:#ffe5a0}.dark{background:#145448;color:white}.dark:hover{background:#246d60}nav{border-top:1px solid #eee}small{font-size:14px}#msg{display:block;margin-top:12px}#answers{margin-top:10px}button:disabled{opacity:.45} @media(max-width:720px){section{display:block}article,nav,footer{padding:14px}h1{margin:7px 0}button{padding:11px 13px}}
 </style>
 <style>header div{display:flex;gap:4px;flex-wrap:wrap}header button{font-size:15px}#voiceChoice{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #d5dfd9;border-radius:20px;padding:8px;max-width:100%}#voiceLabel{font-size:14px}button[aria-pressed=true]{background:#145448;color:white}#answers button{margin:3px}#lt{overflow-wrap:anywhere}input{width:18px;height:18px;vertical-align:middle}</style>
-<header><div class="brandline"><a class="brand" href="https://ronandownes.github.io/" aria-label="Well Connected home"><img src="/well-connected-mark.svg" width="38" height="31" alt=""> <span>Well Connected Languages</span></a><strong>Augti</strong></div><div class="language-switch"><button id="toLT" lang="lt" aria-label="Learn Lithuanian" onclick="dialect=false;switchTo(0)">LT</button><button id="toEN" lang="en" aria-label="Learn English" onclick="dialect=false;switchTo(1)">EN</button><button id="toSGS" hidden lang="sgs" onclick="switchDialect()">Žemaičių</button></div><details id="settings"><summary aria-label="Voice, meaning and pronunciation settings" title="Settings">⚙</summary><div class="settings-panel"><label id="voiceLabel"><span id="voiceCaption">Voice</span> <select id="voiceChoice" aria-label="Lithuanian voice"><option value="ingute">Ingutė</option><option value="reginute1">Reginutė</option></select></label><label><input id="english" type="checkbox"> <span id="hint">Show meaning</span></label>
+<style>#newYearFull{padding:16px 22px;border-top:1px solid #e4e9e3}#newYearFull summary{cursor:pointer;font-weight:650}#newYearTranscript{padding-top:12px}#newYearTranscript h2{font-size:20px;margin:12px 0 6px}#newYearTranscript .fullPair{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-bottom:1px solid #e4e9e3}#newYearTranscript p{white-space:pre-line;margin:8px 0 15px}#newYearTranscript .fullOriginal{font-style:italic}main.new-year #lt{font-size:clamp(23px,3vw,34px)}@media(max-width:620px){#newYearTranscript .fullPair{grid-template-columns:1fr;gap:0}}</style><header><div class="brandline"><a class="brand" href="https://ronandownes.github.io/" aria-label="Well Connected home"><img src="/well-connected-mark.svg" width="38" height="31" alt=""> <span>Well Connected Languages</span></a><strong>Augti</strong></div><div class="language-switch"><button id="toLT" lang="lt" aria-label="Learn Lithuanian" onclick="dialect=false;switchTo(0)">LT</button><button id="toEN" lang="en" aria-label="Learn English" onclick="dialect=false;switchTo(1)">EN</button><button id="toSGS" hidden lang="sgs" onclick="switchDialect()">Žemaičių</button></div><details id="settings"><summary aria-label="Voice, meaning and pronunciation settings" title="Settings">⚙</summary><div class="settings-panel"><label id="voiceLabel"><span id="voiceCaption">Voice</span> <select id="voiceChoice" aria-label="Lithuanian voice"><option value="ingute">Ingutė</option><option value="reginute1">Reginutė</option></select></label><label><input id="english" type="checkbox"> <span id="hint">Show meaning</span></label>
 <div id="soundSettings" lang="en" hidden>
 <label><input id="showSounds" type="checkbox" checked aria-describedby="soundKey"> Show pronunciation</label>
 <small id="soundKey">English sounds are approximate. Listen and repeat.<br>
@@ -159,8 +159,8 @@ article{container-type:inline-size}
 <small id="wordHint" hidden></small>
 <div id="audioControls"><button id="playNormal" class="dark" onclick="togglePlayback()">Play</button><button id="stopPlayback" onclick="stopPlayback()" disabled>Stop</button><label id="paceLabel"><span id="paceCaption">Speed</span> <select id="paceChoice" aria-label="Playback speed"><option value="0.5">0.50×</option><option value="0.65">0.65×</option><option value="0.8">0.80×</option><option value="1" selected>1.00×</option><option value="1.15">1.15×</option></select></label><button id="meaningButton" onclick="toggleMeaning()" aria-pressed="false">Meaning</button></div><div id="partsControls" hidden><button id="wordMode" onclick="showParts('word')">Words</button> <button id="syllableMode" onclick="showParts('syllable')">Syllables</button><div id="partTokens"></div></div>
 <button id="dog" onclick="bark()">🐕 🔊 Šuo loja</button><div id="answers"></div><small id="msg" role="status"></small></article></section>
-<nav id="practice"></nav><nav id="navigation"><button id="prev" onclick="step(-1)" aria-label="Previous">←</button><button id="quiz" class="dark" onclick="show(4);say(1)">🐾 Viktorina · Quiz</button><button class="dark" id="next" onclick="step(1)" aria-label="Next">→</button></nav></main>
-<footer><small id="foot"></small><small><a href="real-conversations.html">Real conversations · Tikri pokalbiai</a></small><small><a href="research.html">Research &amp; learning design</a></small><small id="photoTools" hidden><button id="photoSwitch" onclick="togglePhoto()">Storybook</button> <a id="photoCredit" target="_blank" rel="noopener"></a> <a id="photoLicense" target="_blank" rel="noopener"></a></small><small id="dialectSources" hidden><a href="https://visit.telsiai.lt/lankytinos-vietos/menine-plokste-zemaiciu-kalbai/" target="_blank" rel="noopener">Listen to authentic Žemaičių recordings (Telšiai)</a> · <a href="https://en.wikivoyage.org/wiki/Samogitian_phrasebook" target="_blank" rel="noopener">Telšiai phrasebook</a> · <a href="https://www.omniglot.com/language/phrases/samogitian.htm" target="_blank" rel="noopener">Samogitian phrases</a></small><small><a href="https://github.com/RobertasTa/ingute" target="_blank" rel="noopener">Ingutė</a> · <a href="https://github.com/RobertasTa/reginute" target="_blank" rel="noopener">Reginutė</a> (Piper synthetic voices by Robertas &amp; Claude; Reginutė based on VU LIEPA). English: <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alan/medium" target="_blank" rel="noopener">Alan</a> and <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/jenny_dioco/medium" target="_blank" rel="noopener">Jenny</a> (Piper AI voices)</small><small id="statusAudio">🔊 Piper</small></footer>
+<nav id="practice"></nav><nav id="navigation"><button id="prev" onclick="step(-1)" aria-label="Previous">←</button><button id="quiz" class="dark" onclick="show(4);say(1)">🐾 Viktorina · Quiz</button><button class="dark" id="next" onclick="step(1)" aria-label="Next">→</button></nav><details id="newYearFull" hidden><summary>Full conversation · Visas pokalbis</summary><div id="newYearTranscript"></div></details></main>
+<footer><small id="foot"></small><small><a href="research.html">Research &amp; learning design</a></small><small id="photoTools" hidden><button id="photoSwitch" onclick="togglePhoto()">Storybook</button> <a id="photoCredit" target="_blank" rel="noopener"></a> <a id="photoLicense" target="_blank" rel="noopener"></a></small><small id="dialectSources" hidden><a href="https://visit.telsiai.lt/lankytinos-vietos/menine-plokste-zemaiciu-kalbai/" target="_blank" rel="noopener">Listen to authentic Žemaičių recordings (Telšiai)</a> · <a href="https://en.wikivoyage.org/wiki/Samogitian_phrasebook" target="_blank" rel="noopener">Telšiai phrasebook</a> · <a href="https://www.omniglot.com/language/phrases/samogitian.htm" target="_blank" rel="noopener">Samogitian phrases</a></small><small><a href="https://github.com/RobertasTa/ingute" target="_blank" rel="noopener">Ingutė</a> · <a href="https://github.com/RobertasTa/reginute" target="_blank" rel="noopener">Reginutė</a> (Piper synthetic voices by Robertas &amp; Claude; Reginutė based on VU LIEPA). English: <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alan/medium" target="_blank" rel="noopener">Alan</a> and <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/jenny_dioco/medium" target="_blank" rel="noopener">Jenny</a> (Piper AI voices)</small><small id="statusAudio">🔊 Piper</small></footer>
 <script src="ingute.js"></script><script src="reginute1.js"></script><script src="school-voices.js"></script><script src="ingute-next.js"></script><script src="reginute1-next.js"></script><script src="alan-next.js"></script><script src="jenny_dioco-next.js"></script><script src="mirror-voices.js"></script><script src="plunge-photos.js"></script><script src="tour-photos.js"></script><script src="tour-voices.js"></script><script src="ingute-parts.js"></script><script src="reginute1-parts.js"></script><script src="alan-parts.js"></script><script src="jenny_dioco-parts.js"></script><script src="audio/voices.js?v=0048e6d61164"></script><script src="audio/words.js?v=75e1eb7e0b9b0d6a5463"></script><script src="word-player.js"></script><script>
 const lines=[['Šuo.','A dog.'],['Katė.','A cat.'],['Šuo loja.','The dog is barking.'],['Šuo loja ant katės.','The dog is barking at the cat.'],['Kas loja?','Who is barking?',0],['Ant ko loja šuo?','Who is the dog barking at?',1],['Kas loja ant katės?','Who is barking at the cat?',0]]
 const el=id=>document.getElementById(id)
@@ -413,6 +413,10 @@ dialogs.push([["Labas! Kokia pas jus šiandien temperatūra?","Hey! What tempera
 dialogs.push([["Aš vairuoju į mokyklą.","I’m driving to school."],["Aš važiuoju į mokyklą.","I’m travelling to school."],["Man patinka vairuoti.","I like driving."],["Aš mokausi lietuviškai.","I’m learning Lithuanian."],["Dabar sujunk.","Now put it together."],["Judam toliau.","Let’s move on."],["Trumpai.","Briefly."],["Labai gerai.","Very good."],["Aš važiuoju į mokyklą ir mokausi lietuviškai.","I’m travelling to school and learning Lithuanian."]]);
 const tourLesson=[["Sveiki atvykę į Plungę!","Welcome to Plungė!","Svei·ki at·vy·kę į Plun·gę!",3],["Aš būsiu jūsų gidas.","I’ll be your tour guide.","Aš bū·siu jū·sų gi·das.",3],["Esu airis, bet mokausi lietuviškai.","I’m Irish, but I’m learning Lithuanian.","E·su ai·ris, bet mo·kau·si lie·tu·viš·kai.",3],["Plungė – labai gražus miestas.","Plungė is a very beautiful town.","Plun·gė – la·bai gra·žus mies·tas.",3],["Tai miesto centras.","This is the town centre.","Tai mies·to cen·tras.",3],["Čia yra gražus parkas.","There is a beautiful park here.","Čia y·ra gra·žus par·kas.",1],["Parke daug medžių ir tvenkinių.","There are many trees and ponds in the park.","Par·ke daug me·džių ir tven·ki·nių.",1],["Štai Oginskių rūmai.","Here is the Ogiński Palace.","Štai O·gins·kių rū·mai.",0],["Rūmuose veikia Žemaičių dailės muziejus.","The Samogitian Art Museum is housed in the palace.","Rū·muo·se vei·kia Že·mai·čių dai·lės mu·zie·jus.",0],["Dabar važiuojame į Platelius.","Now we are going to Plateliai.","Da·bar va·žiuo·ja·me į Pla·te·lius.",4],["Tai Platelių ežeras.","This is Lake Plateliai.","Tai Pla·te·lių e·že·ras.",4],["Čia stovi sena medinė bažnyčia.","An old wooden church stands here.","Čia sto·vi se·na me·di·nė baž·ny·čia.",5],["Netoliese yra Beržoras.","Beržoras is nearby.","Ne·to·lie·se y·ra Ber·žo·ras.",6],["Tai Palangos bažnyčia.","This is Palanga Church.","Tai Pa·lan·gos baž·ny·čia.",7],["Mano uošvienė tikrai juoksis!","My mother-in-law will definitely laugh!","Ma·no uoš·vie·nė tik·rai juok·sis!",3],["Ačiū už dėmesį!","Thank you for listening!","A·čiū už dė·me·sį!",3]];dialogs.push(tourLesson.map(r=>r.slice(0,2)));
 const realConversation=[["Šaunuolis, mokinkis toliau!","Well done, keep learning!"],["Ačiū! Stengiuosi. 😊","Thank you! I’m trying. 😊"],["Ar pastebėjai, kad paspaudusi „EN“ gali mokytis anglų kalbos?","Did you notice that when you tap EN, you can learn English too?"],["Jokio spaudimo!","No pressure!"],["Bet geriausi mokytojai, tokie kaip tu ir aš, turi būti ir geriausi mokiniai.","But the best teachers, like you and me, must also be the best students."]];dialogs.push(realConversation);
+const newYearConversation=[["Mielieji! ❤️","Dear both! ❤️"],["Su Naujaisiais metais! 🥂","Happy New Year! 🥂"],["Linkiu jums stiprios sveikatos, daug juoko, meilės, ramybės","I wish you good health, lots of laughter, love and peace"],["ir kuo daugiau gražių akimirkų kartu.","and as many beautiful moments together as possible."],["Tegul šiais metais rūpesčių būna mažiau, pinigų daugiau,","May you have fewer worries and more money this year,"],["o gydytojus matote tik per televizorių! 😄","and may you only see doctors on television! 😄"],["Siunčiu didelius apkabinimus iš Airijos.","Sending you big hugs from Ireland."],["Labai džiaugiuosi, kad esate mano šeimos dalis.","I’m very happy that you are part of my family."],["Būkite sveiki, laimingi ir visada tokie nuostabūs!","Stay healthy, happy and always as wonderful as you are!"],["Su meile. ❤️","With love. ❤️"],["Ačiū už gražius linkėjimus, jie visi tinka man,","Thank you for the lovely wishes; they all suit me,"],["o jums – daugiau kelionių!","and I wish you more travels!"],["Ačiū! ❤️","Thank you! ❤️"],["Tikiuosi, kad viena iš tų kelionių bus į Lietuvą pas jus!","I hope one of those trips will be to Lithuania to visit you!"],["Tik pasiruoškite – atvažiuosime alkani! 😂","Just be prepared — we’ll arrive hungry! 😂"],["Sėkmės!","Good luck!"],["Linkiu jums sėkmės.","I wish you success."],["Jūs visada laukiami pas mus.","You are always welcome at our home."]];
+dialogs.push(newYearConversation);
+const newYearOriginalReply="Aciu uz gražius linkėjimus, jie visi tinka man,o jum daugiau kelionių";
+
 // These two lines change when the learner switches to English. Include them in the audio build.
 const englishAlternatives=new Map([
  ['8:3',['Aš mokausi angliškai.','I’m learning English.']],
@@ -433,6 +437,7 @@ syllableRows.push([
  'Bet ge·riau·si mo·ky·to·jai, to·kie kaip tu ir aš, tu·ri bū·ti ir ge·riau·si mo·ki·niai.'
 ]);
 
+syllableRows.push(["Mie·lie·ji! ❤️","Su Nau·jai·siais me·tais! 🥂","Lin·kiu jums stip·rios svei·ka·tos, daug juo·ko, mei·lės, ra·my·bės","ir kuo dau·giau gra·žių a·ki·mir·kų kar·tu.","Te·gul šiais me·tais rū·pes·čių bū·na ma·žiau, pi·ni·gų dau·giau,","o gy·dy·to·jus ma·to·te tik per te·le·vi·zo·rių! 😄","Siun·čiu di·de·lius ap·ka·bi·ni·mus iš Ai·ri·jos.","La·bai džiau·giuo·si, kad e·sa·te ma·no šei·mos da·lis.","Bū·ki·te svei·ki, lai·min·gi ir vi·sa·da to·kie nuos·ta·būs!","Su mei·le. ❤️","A·čiū už gra·žius lin·kė·ji·mus, jie vi·si tin·ka man,","o jums – dau·giau ke·lio·nių!","A·čiū! ❤️","Ti·kiuo·si, kad vie·na iš tų ke·lio·nių bus į Lie·tu·vą pas jus!","Tik pa·si·ruoš·ki·te – at·va·žiuo·si·me al·ka·ni! 😂","Sėk·mės!","Lin·kiu jums sėk·mės.","Jūs vi·sa·da lau·kia·mi pas mus."]);
 const ltSplits=new Map(syllableRows.flat().map(s=>[s.replaceAll('·',''),s]));
 ltSplits.set('Ant katės.','Ant ka·tės.');ltSplits.set('pasakei','pa·sa·kei');ltSplits.set('puikiai','pui·kiai');ltSplits.set('loja','lo·ja');
 ltSplits.set('Aš mokausi angliškai.','Aš mo·kau·si ang·liš·kai.');ltSplits.set('Aš važiuoju į mokyklą ir mokausi angliškai.','Aš va·žiuo·ju į mo·kyk·lą ir mo·kau·si ang·liš·kai.');
@@ -440,6 +445,60 @@ ltSplits.set('Aš mokausi angliškai.','Aš mo·kau·si ang·liš·kai.');ltSpli
 // Use capitals for the stressed syllable of each multi-syllable word.
 // Keep the original text for spelling, audio, sharing and recall.
 const ltSounds = new Map(Object.entries({
+  "mielieji":"myeh-LYEH-yih",
+  "naujaisiais":"now-YEYE-syays",
+  "metais":"meh-TICE",
+  "linkiu":"lin-KYU",
+  "jums":"yums",
+  "stiprios":"stip-RYOHS",
+  "sveikatos":"svay-KAH-tohs",
+  "juoko":"YWOH-koh",
+  "meilės":"MAY-lays",
+  "ramybės":"rah-MEE-bays",
+  "kuo":"kwoh",
+  "daugiau":"dow-GYOW",
+  "gražių":"grah-ZHYOO",
+  "akimirkų":"ah-kih-MIR-koo",
+  "kartu":"kahr-TU",
+  "tegul":"teh-GUL",
+  "šiais":"shyays",
+  "rūpesčių":"ROO-pes-choo",
+  "būna":"BOO-nah",
+  "mažiau":"mah-ZHYOW",
+  "pinigų":"pih-nih-GOO",
+  "gydytojus":"GEE-dee-toh-yus",
+  "matote":"MAH-toh-teh",
+  "tik":"tik",
+  "televizorių":"teh-leh-VIH-zoh-ryoo",
+  "siunčiu":"syun-CHU",
+  "didelius":"dih-DEH-lyus",
+  "apkabinimus":"ahp-kah-BIH-nih-mus",
+  "iš":"ish",
+  "airijos":"EYE-rih-yohs",
+  "esate":"EH-sah-teh",
+  "šeimos":"shay-MOHS",
+  "dalis":"dah-LIS",
+  "būkite":"BOO-kih-teh",
+  "laimingi":"lye-MIN-gih",
+  "visada":"vih-sah-DAH",
+  "nuostabūs":"nwoh-stah-BOOS",
+  "meile":"MAY-leh",
+  "gražius":"grah-ZHYUS",
+  "linkėjimus":"lin-KAY-yih-mus",
+  "jie":"yeh",
+  "visi":"vih-SIH",
+  "tinka":"TIN-kah",
+  "kelionių":"keh-LYOH-nyoo",
+  "viena":"vyeh-NAH",
+  "tų":"too",
+  "lietuvą":"LYEH-tu-vah",
+  "pasiruoškite":"pah-sih-RWOHSH-kih-teh",
+  "atvažiuosime":"aht-vah-ZHWOH-sih-meh",
+  "alkani":"ahl-kah-NIH",
+  "sėkmės":"sek-MAYS",
+  "jūs":"yoos",
+  "laukiami":"low-KYAH-mih",
+
   šuo:'shwoh', katė:'kah-TAY', loja:'LOH-yah', ant:'ahnt', katės:'kah-TAYS', kas:'kahs', ko:'koh',
 
   labas:'LAH-bahs', rytas:'REE-tahs', kaip:'kype', sekasi:'SEH-kah-sih', gerai:'geh-RYE',
@@ -560,7 +619,7 @@ function syllableText(){
  return word.replace(/[A-Za-z]+(?:[’'][A-Za-z]+)?/g,w=>{const s=enSplits.get(w.toLowerCase());return s?(w[0]===w[0].toUpperCase()?s[0].toUpperCase()+s.slice(1):s):w});
 }
 
-const topics=[['Animals','Gyvūnai'],['Greetings','Pasisveikinimas'],['Coffee','Kava'],['A walk','Pasivaikščiojimas'],['Christmas','Kalėdos'],['Gabija’s exams','Gabijos egzaminai'],['Žemaitija','Žemaitija'],['Weather & Christmas','Orai ir Kalėdos'],['To school','Į mokyklą'],['The Irish tour guide','Gidas iš Airijos'],['A real conversation','Tikras pokalbis']]
+const topics=[['Animals','Gyvūnai'],['Greetings','Pasisveikinimas'],['Coffee','Kava'],['A walk','Pasivaikščiojimas'],['Christmas','Kalėdos'],['Gabija’s exams','Gabijos egzaminai'],['Žemaitija','Žemaitija'],['Weather & Christmas','Orai ir Kalėdos'],['To school','Į mokyklą'],['The Irish tour guide','Gidas iš Airijos'],['A real conversation','Tikras pokalbis'],['New Year wishes · 2027','Naujųjų metų linkėjimai · 2027']]
 
 const soundSwitch = el('showSounds');
 try { soundSwitch.checked = localStorage.getItem('augti-sounds') !== '0' } catch {}
@@ -588,7 +647,7 @@ soundSwitch.onchange = () => {
 };
 
 const params=new URLSearchParams(location.search)
-let scene=location.hash==='#quiz'?0:Math.min(topics.length-1,Math.max(0,params.has('scene')?parseInt(params.get('scene'))||0:10)),turn=Math.min(scene?dialogs[scene-1].length-1:6,Math.max(0,parseInt(params.get('line'))-1||0)),hiddenReply=false,reviewing=false,revealed=false
+let scene=location.hash==='#quiz'?0:Math.min(topics.length-1,Math.max(0,params.has('scene')?parseInt(params.get('scene'))||0:topics.length-1)),turn=Math.min(scene?dialogs[scene-1].length-1:6,Math.max(0,parseInt(params.get('line'))-1||0)),hiddenReply=false,reviewing=false,revealed=false
 const reviewIntervals=[1,3,7,14,30,60];
 let reviewData={};try{reviewData=JSON.parse(localStorage.getItem('augti-review-v1')||'{}')||{}}catch{}
 const reviewKey=(s,t)=> (lang?'en':'lt')+':'+s+':'+t;
@@ -642,7 +701,7 @@ function renderArt(){
  const index=scene===9?tourLesson[turn][3]:scene===3?1:Math.floor(turn/3)%3;
  const photo=eligible&&showPhotos?photos[index]:null;
  art.classList.toggle('school',scene===8);art.classList.toggle('photo',!!photo);
- art.style.backgroundImage=photo?'url('+photo.src+')':'var(--samogitia)';art.style.backgroundPosition=position(scene===10?1:scene);
+ art.style.backgroundImage=photo?'url('+photo.src+')':'var(--samogitia)';art.style.backgroundPosition=position(scene===11?4:scene===10?1:scene);
  el('photoCaption').hidden=!photo;el('photoTools').hidden=!eligible;el('photoCredit').hidden=!photo;el('photoLicense').hidden=!photo;
  el('photoSwitch').textContent=showPhotos?ui('Storybook','Iliustracija'):ui('Plungė photos','Plungės nuotraukos');
  if(photo){el('photoCaption').textContent=(lang?photo.en:photo.lt);el('photoCredit').textContent=photo.author+' · Wikimedia Commons (resized, cropped for display)';el('photoCredit').href=photo.source;el('photoLicense').textContent=(photo.kind==='by'?'CC BY ':'CC BY-SA ')+photo.license;el('photoLicense').href='https://creativecommons.org/licenses/'+(photo.kind||'by-sa')+'/'+photo.license+'/';}
@@ -653,19 +712,44 @@ async function copyRealReply(){
  try{await navigator.clipboard.writeText(message);el('msg').textContent=ui('✓ Reply copied','✓ Atsakymas nukopijuotas')}catch{window.prompt(ui('Copy this reply','Kopijuok atsakymą'),message)}
 }
 async function shareRealLesson(){
- const url=new URL(location.pathname,location.origin);url.search='?learn='+ (lang?'en':'lt')+'&scene=10&line=1';
- try{if(navigator.share){await navigator.share({title:'Augti · A real conversation',url:url.href});return}await navigator.clipboard.writeText(url.href);el('msg').textContent=ui('✓ Lesson link copied','✓ Pamokos nuoroda nukopijuota')}catch(e){if(e.name!=='AbortError')window.prompt(ui('Copy the lesson link','Kopijuok pamokos nuorodą'),url.href)}
+ const url=new URL(location.pathname,location.origin);url.search='?learn='+ (lang?'en':'lt')+'&scene='+scene+'&line=1';
+ try{if(navigator.share){await navigator.share({title:'Augti · '+topics[scene][lang],url:url.href});return}await navigator.clipboard.writeText(url.href);el('msg').textContent=ui('✓ Lesson link copied','✓ Pamokos nuoroda nukopijuota')}catch(e){if(e.name!=='AbortError')window.prompt(ui('Copy the lesson link','Kopijuok pamokos nuorodą'),url.href)}
+}
+function newYearMessage(language,part){
+ const join=(a,b)=>newYearConversation.slice(a,b).map(pair=>pair[language]).join(' ');
+ if(part==='sent'){
+  const greeting=newYearConversation[1][language].replace(language?'New Year!':'metais!',language?'New Year 2027!':'2027 metais!');
+  return [join(0,1),greeting,join(2,4),join(4,6),join(6,8),join(8,9),join(9,10)].join('\n\n');
+ }
+ return part==='received'?(language?join(10,12):newYearOriginalReply):join(12,15);
+}
+async function copyNewYear(part){
+ const message=newYearMessage(lang,part);
+ try{await navigator.clipboard.writeText(message);el('msg').textContent=ui('✓ Message copied','✓ Žinutė nukopijuota')}catch{window.prompt(ui('Copy this message','Kopijuok žinutę'),message)}
+}
+function renderNewYearTranscript(){
+ const panel=el('newYearFull');panel.hidden=scene!==11||hiddenReply;document.querySelector('main').classList.toggle('new-year',scene===11);
+ if(panel.hidden){panel.open=false;return}
+ const box=el('newYearTranscript');box.replaceChildren();
+ for(const [part,title] of [['sent',ui('Original greeting','Pradinis sveikinimas')],['received',ui('Reply received','Gautas atsakymas')],['suggested',ui('Suggested reply','Siūlomas atsakymas')]]){
+  const heading=document.createElement('h2');heading.textContent=title;box.append(heading);
+  const pair=document.createElement('div');pair.className='fullPair';
+  for(const l of [lang,1-lang]){const p=document.createElement('p');p.lang=l?'en':'lt';p.textContent=newYearMessage(l,part);pair.append(p)}
+  box.append(pair);
+ }
+ const note=document.createElement('p');note.className='muted';note.textContent=ui('The received message retains its original spelling above. In the interactive lines, it uses standard spelling. Names are omitted for privacy. Linkiu (“I wish”) takes the genitive: sėkmės, sveikatos, meilės, ramybės.','Gautas atsakymas aukščiau pateiktas originalia rašyba. Interaktyvioje pamokoje rašyba taisyklinga. Vardai praleisti dėl privatumo. Po „linkiu“ vartojamas kilmininkas: sėkmės, sveikatos, meilės, ramybės.');box.append(note);
 }
 function renderTalk(){
  stopPlayback()
  const group=dialogs[scene-1]
+ renderNewYearTranscript();
  let pair=group[turn];
  if(lang)pair=englishAlternatives.get(scene+':'+turn)||pair;
  phrase(dialect?[dialectPairs[turn][2],dialectPairs[turn][1]]:pair);
  el('audioControls').hidden=hiddenReply;
  el('partsControls').hidden=hiddenReply||scene!==9||!window.tourParts?.[voiceChoice];el('wordMode').textContent=ui('Words','Žodžiai');el('syllableMode').textContent=ui('Syllables','Skiemenys');el('syllableMode').hidden=!!lang;
  renderArt()
- el('count').textContent=(scene===10?(turn===0?ui('Her','Ji'):ui('You','Tu'))+' · ':'')+(turn+1)+' / '+group.length
+ el('count').textContent=(scene===11?(turn<10?ui('Your greeting','Tavo sveikinimas'):turn<12?ui('Their reply','Jų atsakymas'):turn<15?ui('Suggested reply','Siūlomas atsakymas'):ui('Useful phrase','Naudinga frazė'))+' · ':scene===10?(turn===0?ui('Her','Ji'):ui('You','Tu'))+' · ':'')+(turn+1)+' / '+group.length
  el('en').hidden=hiddenReply||!el('english').checked
  const note=el('dialectNote');note.hidden=!(scene===6&&dialect&&!hiddenReply&&el('english').checked);note.textContent=dialect?'Lietuvių: '+dialectPairs[turn][0]:'';
  el('msg').textContent='';el('answers').replaceChildren()
@@ -675,14 +759,14 @@ function renderTalk(){
  }else{
   el('lt').lang=lang?'en':'lt';
   if(revealed){button('answers',ui('Again','Dar kartą'),()=>rateReview(false));button('answers',ui('Got it','Moku'),()=>rateReview(true));if(reviewing)button('answers',ui('Next review →','Kitas →'),()=>{revealed=false;startReview()})}
-  else {button('answers',ui('Try from memory','Iš atminties'),()=>{hiddenReply=true;renderTalk()});if(scene===10){button('answers',ui('Copy reply','Kopijuoti atsakymą'),()=>copyRealReply());button('answers',ui('Share lesson','Dalintis pamoka'),()=>shareRealLesson());}}
+  else {button('answers',ui('Try from memory','Iš atminties'),()=>{hiddenReply=true;renderTalk()});if(scene===10){button('answers',ui('Copy reply','Kopijuoti atsakymą'),()=>copyRealReply());button('answers',ui('Share lesson','Dalintis pamoka'),()=>shareRealLesson());}if(scene===11){if(turn<15)button('answers',ui('Copy message','Kopijuoti žinutę'),()=>copyNewYear(turn<10?'sent':turn<12?'received':'suggested'));button('answers',ui('Share lesson','Dalintis pamoka'),()=>shareRealLesson());}}
  }
  el('practice').replaceChildren()
  group.forEach((pair,j)=>{let b=button('practice',String(j+1),()=>{turn=j;hiddenReply=false;revealed=false;reviewing=false;renderTalk();say()});b.setAttribute('aria-pressed',String(turn===j))})
  el('practice').hidden=false;el('practice').classList.remove('animal-practice')
  el('prev').textContent='← '+ui('Back','Atgal')
  el('next').textContent=(turn<group.length-1?ui('Next','Toliau'):topics[(scene+1)%topics.length][lang])+' →'
- el('foot').textContent=scene===9?ui('Listen, repeat, then give your own short tour.','Klausyk, pakartok ir pats pravesk trumpą ekskursiją.'):scene===8?ui('Say the phrase aloud. Listen again at your chosen speed.','Pasakyk frazę garsiai. Klausykis dar kartą pasirinktu greičiu.'):dialect?'Northern Žemaitian starter • Plungė / Telšiai • Local pronunciation varies; native recordings needed.':ui('Take turns as A and B. Tap the picture to hear the line.','Kalbėkite pakaitomis. Paspausk paveikslėlį ir klausykis.')
+ el('foot').textContent=scene===11?ui('Listen, repeat and practise a real New Year exchange. Open the full conversation below the lines.','Klausyk, kartok ir mokykis iš tikro pokalbio. Visas pokalbis pateiktas po eilutėmis.'):scene===9?ui('Listen, repeat, then give your own short tour.','Klausyk, pakartok ir pats pravesk trumpą ekskursiją.'):scene===8?ui('Say the phrase aloud. Listen again at your chosen speed.','Pasakyk frazę garsiai. Klausykis dar kartą pasirinktu greičiu.'):dialect?'Northern Žemaitian starter • Plungė / Telšiai • Local pronunciation varies; native recordings needed.':ui('Take turns as A and B. Tap the picture to hear the line.','Kalbėkite pakaitomis. Paspausk paveikslėlį ir klausykis.')
  audioLabel()
  address()
 }
@@ -712,6 +796,7 @@ function switchTo(l,play=true,keepDialect=false){
  el('practice').replaceChildren();(l?eng:elts).forEach((parts,k)=>button('practice','👏 '+parts.join(' · '),()=>build(k)))
  menu();el('practice').classList.toggle('animal-practice',!scene);document.querySelector('figure').hidden=!!scene;el('art').hidden=!scene;el('dog').hidden=!!scene;el('quiz').hidden=!!scene
  if(scene){renderTalk();if(play&&!hiddenReply)say();return}
+ renderNewYearTranscript();
  el('prev').textContent='←'
  if(mode>=0)build(mode,false);else{let ok=solved;show(i);if(ok)answer()}
  address();if(play)say()
